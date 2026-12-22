@@ -1,0 +1,146 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Cinderdeep — Playtest</title>
+<meta name="description" content="Cinderdeep: a top-down cave-diving roguelike. Download the latest playtest build.">
+<style>
+  :root {
+    --bg: #120a10; --panel: #1c1218; --rim: #6a4a5a; --gold: #ffcf40;
+    --cream: #f0e6d8; --muted: #a89a8a; --ember: #ff7a1a; --teal: #5cffc8;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0; background: var(--bg); color: var(--cream);
+    font: 16px/1.6 ui-monospace, "Cascadia Mono", Consolas, "SF Mono", Menlo, monospace;
+    background-image: radial-gradient(ellipse at 30% 0%, #3a1a10 0%, transparent 55%),
+                      radial-gradient(ellipse at 80% 100%, #1a0c20 0%, transparent 60%);
+    background-attachment: fixed;
+  }
+  img { image-rendering: pixelated; }
+  a { color: var(--gold); }
+  .wrap { max-width: 1060px; margin: 0 auto; padding: 0 20px; }
+  header { text-align: center; padding: 56px 0 24px; }
+  h1 {
+    font-size: clamp(44px, 9vw, 92px); letter-spacing: 6px; margin: 0;
+    color: #ffcf6a; text-shadow: 0 4px 0 #6a1a10, 0 0 40px rgba(255,122,26,.45);
+  }
+  .tag { color: #c8a890; margin: 6px 0 28px; }
+  .dl {
+    display: inline-block; padding: 16px 34px; font: inherit; font-size: 20px; font-weight: bold;
+    color: #1a0806; background: linear-gradient(#ffe7a0, var(--gold) 55%, #c8901a);
+    border: 2px solid #1a0806; border-radius: 4px; text-decoration: none;
+    box-shadow: 0 4px 0 #6a3a0a, 0 0 30px rgba(255,207,64,.35);
+  }
+  .dl:hover { transform: translateY(-2px); box-shadow: 0 6px 0 #6a3a0a, 0 0 40px rgba(255,207,64,.5); }
+  .meta { color: var(--muted); font-size: 14px; margin-top: 12px; }
+  .hero-shot { margin: 34px auto 0; border: 3px solid var(--rim); border-radius: 4px; width: 100%; display: block;
+    box-shadow: 0 20px 60px rgba(0,0,0,.6); }
+  section { margin: 56px 0; }
+  h2 { color: var(--gold); font-size: 22px; letter-spacing: 2px; border-bottom: 1px solid var(--rim); padding-bottom: 8px; }
+  .panel { background: var(--panel); border: 1px solid var(--rim); border-radius: 4px; padding: 18px 22px; }
+  .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 14px; }
+  .grid figure { margin: 0; }
+  .grid img { width: 100%; border: 2px solid var(--rim); border-radius: 3px; display: block; }
+  .grid figcaption { color: var(--muted); font-size: 13px; padding: 6px 2px 0; }
+  .keys { display: grid; grid-template-columns: auto 1fr; gap: 8px 16px; align-items: center; }
+  kbd { background: #d9cdbf; color: #1e0e18; border-radius: 3px; padding: 1px 8px; border-bottom: 3px solid #8a7272;
+    font: inherit; font-size: 14px; white-space: nowrap; }
+  ol li, ul li { margin: 6px 0; }
+  .warn { border-left: 4px solid var(--ember); }
+  .feedback { border-left: 4px solid var(--teal); }
+  footer { color: var(--muted); font-size: 13px; text-align: center; padding: 40px 0 60px; }
+  code { background: #2a1a22; padding: 1px 6px; border-radius: 3px; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <h1>CINDERDEEP</h1>
+    <div class="tag">a descent through the burning dark &mdash; top-down roguelike, playtest build</div>
+    <a class="dl" href="https://github.com/a-mend/cinderdeep/releases/latest/download/Cinderdeep-Windows.zip">&#11015; Download for Windows</a>
+    <div class="meta">Latest playtest build &middot; ~38&nbsp;MB zip &middot; Windows 10/11 &middot; no install
+      &middot; <a href="https://github.com/a-mend/cinderdeep/releases">all versions &amp; changelog</a></div>
+    <img class="hero-shot" src="assets/combat.png" alt="Cinderdeep gameplay: the player fights goblins among boulders and crates in a torch-lit cave room">
+  </header>
+
+  <section>
+    <h2>HOW TO PLAY IT</h2>
+    <div class="panel">
+      <ol>
+        <li>Download the zip above and unzip it anywhere.</li>
+        <li>Double-click <code>Cinderdeep.exe</code>.</li>
+        <li>Windows may show <b>&ldquo;Windows protected your PC&rdquo;</b> because the game isn't code-signed yet.
+          Click <b>More info &rarr; Run anyway</b>.</li>
+      </ol>
+      Your progress (unlocked characters, records) is saved automatically between sessions.
+    </div>
+  </section>
+
+  <section>
+    <h2>CONTROLS</h2>
+    <div class="panel keys">
+      <span><kbd>W</kbd> <kbd>A</kbd> <kbd>S</kbd> <kbd>D</kbd></span><span>Move</span>
+      <span><kbd>Mouse</kbd> or <kbd>Arrows</kbd></span><span>Aim and shoot</span>
+      <span><kbd>Space</kbd> / <kbd>Right click</kbd></span><span>Dash &mdash; you pass <i>through</i> bullets while dashing</span>
+      <span><kbd>E</kbd></span><span>Interact (shops, altars, gambling tables, the boss seal)</span>
+      <span><kbd>Tab</kbd></span><span>Your build and stats</span>
+      <span><kbd>M</kbd></span><span>Floor map</span>
+      <span><kbd>Esc</kbd></span><span>Pause</span>
+      <span><kbd>F11</kbd></span><span>Fullscreen</span>
+    </div>
+  </section>
+
+  <section>
+    <h2>WHAT IT IS</h2>
+    <div class="panel">
+      <ul>
+        <li>Six cave floors going down, each with its own enemies and a boss with phases. At the bottom waits a massive demon.</li>
+        <li>Rooms are procedurally generated. Hide behind boulders and pillars; crates break after a few hits.</li>
+        <li>Every room tells you its reward on the door. Spend gold on perks &mdash; about 136 of them across 14 build styles (crit, poison, burn, minions, lightning, dash, luck&hellip;), plus combo perks.</li>
+        <li>Gamble at the dealer: slots, blackjack, draw poker or a horse race. Pick your prize before you play.</li>
+        <li>Walk up to an altar to start a trial: harder fight, better reward.</li>
+        <li>Ten characters to unlock, including a lucky gambler, a long-dashing shade and a deliberately terrible penitent.</li>
+        <li>Enemies scale with you through gimmicks &mdash; bullet patterns, shields, area attacks &mdash; not by copying your items.</li>
+      </ul>
+    </div>
+  </section>
+
+  <section>
+    <h2>SCREENSHOTS</h2>
+    <div class="grid">
+      <figure><img src="assets/title.png" alt="Title screen with campfire"><figcaption>Title screen</figcaption></figure>
+      <figure><img src="assets/select.png" alt="Character select screen"><figcaption>Ten delvers to unlock</figcaption></figure>
+      <figure><img src="assets/perks.png" alt="Choosing one of three perk cards"><figcaption>Pick a perk</figcaption></figure>
+      <figure><img src="assets/shop.png" alt="Shop room with pedestals and a merchant"><figcaption>The merchant</figcaption></figure>
+      <figure><img src="assets/gamble.png" alt="Gambling table with four games"><figcaption>The dealer beckons</figcaption></figure>
+      <figure><img src="assets/crystal.png" alt="Crystal Depths biome"><figcaption>Depth 3 &mdash; Crystal Depths</figcaption></figure>
+    </div>
+  </section>
+
+  <section>
+    <h2>PLAYTESTING &mdash; WHAT TO TELL ME</h2>
+    <div class="panel feedback">
+      Please report anything that felt <b>unfair, confusing, too easy, too hard, or broken</b>:
+      <ul>
+        <li>Which character you played and how far you got (the death screen shows depth, time and your build).</li>
+        <li>What killed you, and whether you saw it coming.</li>
+        <li>Perks that felt useless or way too strong.</li>
+        <li>Crashes or soft-locks &mdash; what you were doing right before.</li>
+      </ul>
+      <a href="https://github.com/a-mend/cinderdeep/issues/new">Open a feedback issue on GitHub</a> (free account needed), or just message me.
+    </div>
+  </section>
+
+  <section>
+    <div class="panel warn">
+      <b>This is a playtest build.</b> Expect rough edges, balance changes between versions and the occasional bug.
+      Grab the newest version from this page before each session &mdash; the download button always points at the latest build.
+    </div>
+  </section>
+
+  <footer>Cinderdeep &middot; made with Godot &middot; all art and audio generated in code</footer>
+</div>
+</body>
+</html>
