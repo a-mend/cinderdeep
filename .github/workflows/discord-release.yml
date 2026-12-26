@@ -18,7 +18,7 @@ jobs:
         env:
           DISCORD_WEBHOOK: ${{ secrets.DISCORD_WEBHOOK }}
           GH_TOKEN: ${{ github.token }}
-          EVENT_PATH: ${{ github.event_path }}
+          # GitHub sets GITHUB_EVENT_PATH itself; github.event_path is not a context value
           EVENT_NAME: ${{ github.event_name }}
           REPOSITORY: ${{ github.repository }}
         run: |
@@ -41,7 +41,7 @@ jobs:
 
           try:
               if event_name == "release":
-                  with open(os.environ["EVENT_PATH"]) as f:
+                  with open(os.environ["GITHUB_EVENT_PATH"]) as f:
                       release = json.load(f)["release"]
               else:
                   api_url = (
