@@ -5,6 +5,11 @@ on:
   release:
     types: [published]
   workflow_dispatch:
+    inputs:
+      tag:
+        description: "Release tag to announce (blank = latest)"
+        required: false
+        default: ""
 
 permissions:
   contents: read
@@ -21,6 +26,7 @@ jobs:
           # GitHub sets GITHUB_EVENT_PATH itself; github.event_path is not a context value
           EVENT_NAME: ${{ github.event_name }}
           REPOSITORY: ${{ github.repository }}
+          RELEASE_TAG: ${{ github.event.inputs.tag }}
         run: |
           python3 - <<'PY'
           import json
@@ -47,7 +53,7 @@ jobs:
                   api_url = (
                       "https://api.github.com/repos/"
                       + os.environ["REPOSITORY"]
-                      + "/releases/latest"
+                      + ("/releases/tags/" + os.environ["RELEASE_TAG"] if os.environ.get("RELEASE_TAG") else "/releases/latest")
                   )
 
                   request = urllib.request.Request(
