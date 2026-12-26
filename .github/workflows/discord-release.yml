@@ -4,8 +4,10 @@ name: Cinderdeep Discord Announcements
 on:
   release:
     types: [published]
+  workflow_dispatch:
 
-permissions: {}
+permissions:
+  contents: read
 
 jobs:
   announce:
@@ -15,23 +17,47 @@ jobs:
       - name: Announce release on Discord
         env:
           DISCORD_WEBHOOK: ${{ secrets.DISCORD_WEBHOOK }}
+          GH_TOKEN: ${{ github.token }}
           EVENT_PATH: ${{ github.event_path }}
+          EVENT_NAME: ${{ github.event_name }}
+          REPOSITORY: ${{ github.repository }}
         run: |
           python3 - <<'PY'
           import json
           import os
           import urllib.request
 
-          with open(os.environ["EVENT_PATH"]) as f:
-              event = json.load(f)
+          repo = os.environ["REPOSITORY"]
+          event_name = os.environ["EVENT_NAME"]
 
-          release = event["release"]
+          # Get release information
+          if event_name == "release":
+              with open(os.environ["EVENT_PATH"]) as f:
+                  release = json.load(f)["release"]
+          else:
+              # Manual run: fetch latest published release
+              api_url = (
+                  f"https://api.github.com/repos/{repo}/releases/latest"
+              )
+
+              request = urllib.request.Request(
+                  api_url,
+                  headers={
+                      "Authorization": f"Bearer {os.environ['GH_TOKEN']}",
+                      "Accept": "application/vnd.github+json"
+                  }
+              )
+
+              with urllib.request.urlopen(request) as response:
+                  release = json.load(response)
+
           version = release["tag_name"]
           title = release.get("name") or version
           notes = release.get("body") or "No patch notes provided."
           url = release["html_url"]
           assets = release.get("assets", [])
 
+          # Build download links
           asset_links = [
               f"[{a['name']}]({a['browser_download_url']})"
               for a in assets
@@ -74,8 +100,13 @@ jobs:
               "allowed_mentions": {"parse": []}
           }
 
+          webhook = os.environ["DISCORD_WEBHOOK"]
+
+          if not webhook:
+              raise RuntimeError("DISCORD_WEBHOOK secret is missing!")
+
           request = urllib.request.Request(
-              os.environ["DISCORD_WEBHOOK"],
+              webhook,
               data=json.dumps(payload).encode("utf-8"),
               headers={"Content-Type": "application/json"},
               method="POST"
@@ -83,4 +114,6 @@ jobs:
 
           with urllib.request.urlopen(request) as response:
               print("Discord announcement sent:", response.status)
+              print("Announced release:", version)
+
           PY
