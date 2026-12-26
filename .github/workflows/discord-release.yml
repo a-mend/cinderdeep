@@ -14,7 +14,7 @@ jobs:
     runs-on: ubuntu-latest
 
     steps:
-      - name: Announce release on Discord
+      - name: Diagnose and announce release
         env:
           DISCORD_WEBHOOK: ${{ secrets.DISCORD_WEBHOOK }}
           GH_TOKEN: ${{ github.token }}
@@ -25,31 +25,70 @@ jobs:
           python3 - <<'PY'
           import json
           import os
+          import sys
           import urllib.request
+          import urllib.error
 
-          repo = os.environ["REPOSITORY"]
+          print("================================")
+          print("CINDERDEEP DISCORD DIAGNOSTICS")
+          print("================================")
+
+          # STEP 1: Check GitHub event
+          print("\n[1] Checking GitHub event...")
+
           event_name = os.environ["EVENT_NAME"]
+          print("Event:", event_name)
 
-          # Get release information
-          if event_name == "release":
-              with open(os.environ["EVENT_PATH"]) as f:
-                  release = json.load(f)["release"]
-          else:
-              # Manual run: fetch latest published release
-              api_url = (
-                  f"https://api.github.com/repos/{repo}/releases/latest"
-              )
+          try:
+              if event_name == "release":
+                  with open(os.environ["EVENT_PATH"]) as f:
+                      release = json.load(f)["release"]
+              else:
+                  api_url = (
+                      "https://api.github.com/repos/"
+                      + os.environ["REPOSITORY"]
+                      + "/releases/latest"
+                  )
 
-              request = urllib.request.Request(
-                  api_url,
-                  headers={
-                      "Authorization": f"Bearer {os.environ['GH_TOKEN']}",
-                      "Accept": "application/vnd.github+json"
-                  }
-              )
+                  request = urllib.request.Request(
+                      api_url,
+                      headers={
+                          "Authorization": (
+                              "Bearer " + os.environ["GH_TOKEN"]
+                          ),
+                          "Accept": "application/vnd.github+json"
+                      }
+                  )
 
-              with urllib.request.urlopen(request) as response:
-                  release = json.load(response)
+                  with urllib.request.urlopen(request) as response:
+                      release = json.load(response)
+
+              print("SUCCESS: Release retrieved!")
+              print("Version:", release["tag_name"])
+
+          except Exception as error:
+              print("FAILED: Could not retrieve release.")
+              print(type(error).__name__, str(error))
+              sys.exit(1)
+
+          # STEP 2: Check Discord secret
+          print("\n[2] Checking Discord webhook secret...")
+
+          webhook = os.environ.get("DISCORD_WEBHOOK", "")
+
+          if not webhook:
+              print("FAILED: DISCORD_WEBHOOK is EMPTY!")
+              sys.exit(1)
+
+          if not webhook.startswith("https://discord.com/api/webhooks/"):
+              print("WARNING: URL does not match expected Discord format.")
+              print("Check that you copied the complete webhook URL.")
+
+          print("SUCCESS: Secret exists.")
+          print("Webhook URL is not displayed for security.")
+
+          # STEP 3: Build announcement
+          print("\n[3] Building Discord announcement...")
 
           version = release["tag_name"]
           title = release.get("name") or version
@@ -57,32 +96,30 @@ jobs:
           url = release["html_url"]
           assets = release.get("assets", [])
 
-          # Build download links
-          asset_links = [
-              f"[{a['name']}]({a['browser_download_url']})"
-              for a in assets
-          ]
+          fields = [{
+              "name": "📦 Latest Build",
+              "value": "**" + version + "**",
+              "inline": True
+          }]
 
-          fields = [
-              {
-                  "name": "📦 Latest Build",
-                  "value": f"**{version}**",
-                  "inline": True
-              }
-          ]
+          if assets:
+              links = [
+                  "[" + a["name"] + "](" +
+                  a["browser_download_url"] + ")"
+                  for a in assets
+              ]
 
-          if asset_links:
               fields.append({
                   "name": "⬇️ Downloads",
-                  "value": "\n".join(asset_links)[:1024],
+                  "value": "\n".join(links)[:1024],
                   "inline": False
               })
 
           embed = {
-              "title": f"⚔️ {title}",
+              "title": "⚔️ " + title,
               "url": url,
               "description": (
-                  "A new descent begins.\n\n"
+                  "A new descent begins!\n\n"
                   "## PATCH NOTES\n"
                   + notes[:3500]
               ),
@@ -95,25 +132,47 @@ jobs:
 
           payload = {
               "username": "CINDERDEEP",
-              "content": "🔔 **A new Cinderdeep update is available!**",
+              "content": (
+                  "🔔 **A new Cinderdeep update is available!**"
+              ),
               "embeds": [embed],
               "allowed_mentions": {"parse": []}
           }
 
-          webhook = os.environ["DISCORD_WEBHOOK"]
+          print("SUCCESS: Announcement constructed.")
+          print("Version:", version)
+          print("Download assets:", len(assets))
 
-          if not webhook:
-              raise RuntimeError("DISCORD_WEBHOOK secret is missing!")
+          # STEP 4: Send to Discord
+          print("\n[4] Sending announcement to Discord...")
 
           request = urllib.request.Request(
               webhook,
               data=json.dumps(payload).encode("utf-8"),
-              headers={"Content-Type": "application/json"},
+              headers={
+                  "Content-Type": "application/json",
+                  "User-Agent": "Cinderdeep-GitHub-Actions/1.0"
+              },
               method="POST"
           )
 
-          with urllib.request.urlopen(request) as response:
-              print("Discord announcement sent:", response.status)
-              print("Announced release:", version)
+          try:
+              with urllib.request.urlopen(request) as response:
+                  print("SUCCESS: Discord accepted the message!")
+                  print("HTTP Status:", response.status)
 
+          except urllib.error.HTTPError as error:
+              print("\nFAILED: Discord rejected the request.")
+              print("HTTP Status:", error.code)
+              print("Response:", error.read().decode("utf-8"))
+              sys.exit(1)
+
+          except Exception as error:
+              print("\nFAILED: Could not connect to Discord.")
+              print(type(error).__name__, str(error))
+              sys.exit(1)
+
+          print("\n================================")
+          print("CINDERDEEP ANNOUNCEMENT COMPLETE")
+          print("================================")
           PY
