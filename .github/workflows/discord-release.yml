@@ -1,0 +1,86 @@
+
+name: Cinderdeep Discord Announcements
+
+on:
+  release:
+    types: [published]
+
+permissions: {}
+
+jobs:
+  announce:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Announce release on Discord
+        env:
+          DISCORD_WEBHOOK: ${{ secrets.DISCORD_WEBHOOK }}
+          EVENT_PATH: ${{ github.event_path }}
+        run: |
+          python3 - <<'PY'
+          import json
+          import os
+          import urllib.request
+
+          with open(os.environ["EVENT_PATH"]) as f:
+              event = json.load(f)
+
+          release = event["release"]
+          version = release["tag_name"]
+          title = release.get("name") or version
+          notes = release.get("body") or "No patch notes provided."
+          url = release["html_url"]
+          assets = release.get("assets", [])
+
+          asset_links = [
+              f"[{a['name']}]({a['browser_download_url']})"
+              for a in assets
+          ]
+
+          fields = [
+              {
+                  "name": "📦 Latest Build",
+                  "value": f"**{version}**",
+                  "inline": True
+              }
+          ]
+
+          if asset_links:
+              fields.append({
+                  "name": "⬇️ Downloads",
+                  "value": "\n".join(asset_links)[:1024],
+                  "inline": False
+              })
+
+          embed = {
+              "title": f"⚔️ {title}",
+              "url": url,
+              "description": (
+                  "A new descent begins.\n\n"
+                  "## PATCH NOTES\n"
+                  + notes[:3500]
+              ),
+              "color": 5626608,
+              "fields": fields,
+              "footer": {
+                  "text": "CINDERDEEP • Automated Update System"
+              }
+          }
+
+          payload = {
+              "username": "CINDERDEEP",
+              "content": "🔔 **A new Cinderdeep update is available!**",
+              "embeds": [embed],
+              "allowed_mentions": {"parse": []}
+          }
+
+          request = urllib.request.Request(
+              os.environ["DISCORD_WEBHOOK"],
+              data=json.dumps(payload).encode("utf-8"),
+              headers={"Content-Type": "application/json"},
+              method="POST"
+          )
+
+          with urllib.request.urlopen(request) as response:
+              print("Discord announcement sent:", response.status)
+          PY
